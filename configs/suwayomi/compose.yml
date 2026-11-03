@@ -15,7 +15,6 @@ services:
       - AUTH_PASSWORD_FILE=/run/secrets/suwayomi_pw
       - WEB_UI_CHANNEL=bundled
       - WEB_UI_UPDATE_INTERVAL=0
-      - EXTENSION_STORES=[]
       - FLARESOLVERR_ENABLED=false
       - KCEF_ENABLED=false
       - JAVA_TOOL_OPTIONS=-Dhttp.proxyHost=egress-proxy -Dhttp.proxyPort=3128

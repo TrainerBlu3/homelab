@@ -1,0 +1,6 @@
+[Unit]
+Description=Weekly apt update check -> ntfy
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/update-check.sh
