@@ -174,6 +174,27 @@ Problems hit while building this homelab: what happened, why, how it was fixed, 
 **Fix:** (1) `tailscale serve` → pinned container IP, no published ports. (2) Docker drop-in waits ≤60s for the Tailscale IP. (3) `ufw deny from 172.31.60.0/24`. (4) `/tmp` tmpfs with `exec`, `read_only` back on. (5) REJECT rules (later removed with the old 172.30.50 network; `internal: true` + ufw now do the blocking, and the empty pre-Docker unit was deleted). (6) Host-side Kuma push timer. All verified with tests, a Docker restart and two reboots.
 **Lesson:** TODO
 
+## 25. Switch password lost before it was saved
+**Date:** 2026-11-08
+**What happened:** Set up the new Horaco switch, changed the admin password, then couldn't log back in to change the management IP.
+**Root cause:** The new password was never stored in the password manager before clicking Apply. Separately, the IP change didn't take effect after Apply alone: this switch only applies it after Save configuration + reboot.
+**Fix:** Factory reset (pinhole, ~10 s, back to `192.168.2.1` admin/admin). Reached it from chadlab with a runtime-only second IP (`sudo ip addr add 192.168.2.10/24 dev eno2`) and an SSH tunnel (`ssh -L 8081:192.168.2.1:80 chadlab`). Redid credentials (saved first), RSTP, edge ports, IP; saved and rebooted. Didn't restore the old config backup because it held the forgotten password.
+**Lesson:** Store credentials before Apply. On cheap managed switches, nothing is permanent until Save configuration, and some changes need a reboot.
+
+## 26. Static IP vs DHCP reservation for infrastructure
+**Date:** 2026-11-08
+**What happened:** Wanted a fixed management IP for the switch; the Telus hub refused a reservation below `.64`.
+**Root cause:** The hub only reserves inside its DHCP pool (`.64–.253`) and blocks `.21–.63`.
+**Fix:** Static `192.168.1.10` on the switch itself, outside the pool, so the hub can never hand it out. Checked it was free first (`ping` → unreachable). Documented in network.md.
+**Lesson:** Infrastructure (switches, APs, the router) gets a static IP outside the pool: it comes up without the router. Servers and clients keep reservations.
+
+## 27. Planned outage took out DNS on my own devices
+**Date:** 2026-11-08
+**What happened:** Powered off all three boxes for the switch install. Laptop and phone lost DNS; the rest of the house was fine.
+**Root cause:** Tailscale DNS overrides tailnet devices to both Pi-holes. Both Pis were off at once. Also, laptop pings to LAN IPs were routed through a Pi (Tailscale subnet router), so "Destination host unreachable" came from the Pi's IP, not the laptop.
+**Fix:** `tailscale set --accept-dns=false` on the laptop and Tailscale off on the phone during the outage; re-enabled after the Pis were back. Switch forwards traffic before its management IP is set, so the boxes came back before the switch config was finished.
+**Lesson:** Two resolvers don't help when both go down together. Before a planned outage, list what depends on the boxes, including your own devices' DNS.
+
 ---
 
 ## Interview stories (STAR)

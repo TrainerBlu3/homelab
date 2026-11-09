@@ -5,7 +5,8 @@
 | Device | Connection | Addressing |
 |---|---|---|
 | Telus NH20A hub | Gateway, DHCP server, Wi-Fi | `192.168.1.254` |
-| chadlab, choppedlab, npclab | Wired to the hub (switch planned) | DHCP reservations |
+| chadlab, choppedlab, npclab | Wired to the Horaco switch (uplink via Telus extender until the Cat6 run to the hub) | DHCP reservations |
+| Horaco switch (HC-SWTGW218AS) | Uplink port 8; ports 1–7 edge | `192.168.1.10` static on device |
 | Laptop, phone | Wi-Fi / mobile, plus Tailscale | DHCP / tailnet `100.x` |
 
 Infrastructure is always **wired** and reserved by the **ethernet** MAC (`end0`), never Wi-Fi.
@@ -45,6 +46,20 @@ Devices on this network actively use IPv6 (Tailscale picks IPv6 for direct LAN c
 ## IPv6 leak: confirmed and closed (2026-10-24)
 - With IPv4 DNS set to Pi-hole, `nslookup doubleclick.net` was answered by Telus's IPv6 resolver and returned real addresses: the hub advertises Telus's IPv6 DNS directly.
 - Fix: IPv6 was disabled on the hub. Rollback: re-enable per the screenshot in photos/ (local only).
+
+## Switch (2026-11-08)
+
+| Setting | Value | Why |
+|---|---|---|
+| Model / firmware | HC-SWTGW218AS, V200.2.4 | 8×2.5G + 1×10G SFP+ (port 9, empty) |
+| Management IP | `192.168.1.10` static, gateway `.254` | Outside the DHCP pool (`.64–.253`); hub blocks reservations below `.64`. Infrastructure works without the router |
+| Management access | Web UI, HTTP only, LAN | No telnet/SSH/SNMP options on this model. Non-default admin user; credentials + config backup in the password manager |
+| Loop protection | Spanning Tree, RSTP, defaults (priority 32768) | Blocks an accidental second uplink; hub/extender run no STP, so this switch is root |
+| Edge ports | 1–7 = Yes, 8 (uplink) = No | Box ports forward immediately after reboot |
+| Advanced | DHCP snooping, storm control, IGMP, jumbo frames off | Snooping without a trusted uplink would block the hub's DHCP; no jumbo-frame support on the hub/Pis |
+| Uplink | Port 8 → Telus extender (temporary) | Wireless backhaul = single point of failure for all 3 boxes until the Cat6 run |
+
+Changes live in RAM until **Save configuration**. The IP change only took effect after save + reboot.
 
 ## Ports (chadlab)
 
