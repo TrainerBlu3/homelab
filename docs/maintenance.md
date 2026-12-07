@@ -113,3 +113,6 @@ Anything else is new and worth investigating.
 | 2026-11-08 | switch, all boxes | Horaco switch deployed | Planned shutdown; switch on extender (temp), mgmt 192.168.1.10 static, RSTP on, edge 1-7 |
 | 2026-11-08 | switch, all boxes | Horaco switch deployed: mgmt 192.168.1.10 static, RSTP on, edge 1-7, uplink via extender (temp) | WE GOT THE SWITCH SO LETS USE IT IN THE NETWORK. Rollback: Factory reset (pinhole + 10s) + restore config from password manager; or unplug switch and cable boxes to hub |
 | 2026-11-19 | chadlab | rework #8 Dockge | tighten up security. Rollback: compose.yaml.bak-2026-11-17 + tailscale serv --https=8443 off |
+| 2026-12-07 | laptop | titorick reset | new ed25519 key (titorick-laptop-2026-12) on all 3 boxes, old -2026-10 removed; tailscale re-added; secret-patterns rebuilt |
+| 2026-12-07 | npclab | backup-pull alert fix | ntfy.url pointed at main alerts topic (was unsubscribed); test alert received |
+| 2026-12-07 | laptop + npclab | titorick reset + alertfix | reset my pc needed to re-add everything. Rollback: authorized_keys.bak-2026-12-07 on each box |
